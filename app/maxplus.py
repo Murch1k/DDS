@@ -86,3 +86,65 @@ def solve_reference(A: np.ndarray, C: np.ndarray, p: int) -> Result:
 
     return Result(Ap, x, Ax, C, reachable, mu, x_cheb, Ax_cheb,
                   traj(x), traj(x_cheb), source="Python (referencne)")
+
+
+# ---------------------------------------------------------------------------
+# Pomocne vypocty pre pokrocile zobrazenie (krokovanie, kriticke hrany)
+# ---------------------------------------------------------------------------
+
+def mp_mult(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+    """Max-plus sucin (verejna verzia pre GUI)."""
+    return _mp_mult(np.atleast_2d(X), np.atleast_2d(Y))
+
+
+def powers(A: np.ndarray, p: int) -> list[np.ndarray]:
+    """Zoznam [A^1, A^2, ..., A^p]."""
+    out = [np.asarray(A, dtype=float)]
+    for _ in range(p - 1):
+        out.append(_mp_mult(out[-1], out[0]))
+    return out
+
+
+def argmin_principal(Ap: np.ndarray, C: np.ndarray) -> list[list[int]]:
+    """Pre kazde j indexy i, v ktorych sa dosahuje min_i (C_i - (A^p)_ij)."""
+    C = np.asarray(C, dtype=float).reshape(-1, 1)
+    with np.errstate(invalid="ignore"):
+        D = C - Ap
+    out = []
+    for j in range(Ap.shape[1]):
+        col = D[:, j]
+        m = col.min()
+        out.append([i for i in range(len(col)) if np.isfinite(m) and abs(col[i] - m) <= 1e-9])
+    return out
+
+
+def critical_edges(A: np.ndarray, x_prev: np.ndarray) -> set[tuple[int, int]]:
+    """Hrany j -> i (0-indexovane), na ktorych sa dosahuje
+    max_j (a_ij + x_prev_j) v kroku x(k) = A (x) x(k-1)."""
+    A = np.asarray(A, dtype=float)
+    x_prev = np.asarray(x_prev, dtype=float).ravel()
+    with np.errstate(invalid="ignore"):
+        S = A + x_prev[None, :]
+    S[np.isnan(S)] = -np.inf
+    res = set()
+    for i in range(A.shape[0]):
+        m = S[i].max()
+        if not np.isfinite(m):
+            continue
+        for j in range(A.shape[1]):
+            if np.isfinite(A[i, j]) and abs(S[i, j] - m) <= 1e-9:
+                res.add((j, i))
+    return res
+
+
+def to_latex(M: np.ndarray) -> str:
+    """Matica v tvare LaTeX pmatrix (ε = \\varepsilon)."""
+    M = np.atleast_2d(M)
+    def cell(v):
+        if v == -math.inf:
+            return r"\varepsilon"
+        if v == math.inf:
+            return r"+\infty"
+        return fmt(v)
+    rows = [" & ".join(cell(v) for v in row) for row in M]
+    return "\\begin{pmatrix}\n  " + " \\\\\n  ".join(rows) + "\n\\end{pmatrix}"

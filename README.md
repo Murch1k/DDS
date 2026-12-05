@@ -12,6 +12,8 @@ matlab/
   run_example.m     # ukážka v konzole MATLABu
 app/
   main.py           # okno aplikácie (PySide6)
+  style.py          # vzhľad (farby, Qt Style Sheet)
+  report.py         # HTML výsledky, postup krok za krokom, export do LaTeXu
   matlab_bridge.py  # spojenie Python ↔ MATLAB
   plots.py          # grafy (matplotlib, networkx)
   maxplus.py        # parsovanie vstupu, formátovanie, záložný solver v numpy
@@ -49,13 +51,25 @@ requirements.txt
 ## Krátky manuál
 
 1. Zadaj rozmer `n` a počet etáp `p`.
-2. Vyplň maticu `A` (prázdna bunka, `e` alebo `ε` = ε = −∞) a vektor `C`.
-3. Stlač **Riešiť**.
+2. Vyplň maticu `A` (prázdna bunka, `e` alebo `ε` = ε = −∞) a vektor `C`,
+   alebo vyber hotový príklad (**Načítať**) či **🎲 Náhodná matica**.
+   Chybné bunky sa po stlačení Riešiť zafarbia na červeno (tooltip povie prečo).
+3. Stlač **Riešiť** (alebo `Ctrl+Enter`).
 4. Záložky:
-   - **Výsledky** – `A^p`, hlavné riešenie `x̄`, `A^p ⊗ x̄`, záver, prípadne Čebyševovo riešenie.
-   - **Porovnanie časov** – požadované `C` vs. dosiahnuté časy.
+   - **Výsledky** – záver (zelený / červený), `A`, `A^p`, `C`, `x̄`, `A^p ⊗ x̄`;
+     riadky, kde sa čas nedosiahne, sú červené; prípadne Čebyševovo riešenie.
+   - **Postup krok za krokom** – mocniny `A^k`, výpočet každého `x̄_j` (žlté bunky
+     = kde sa dosiahlo minimum), kontrola každého riadku, záver, priebeh `x(k)`.
+   - **Porovnanie časov** – požadované `C` vs. dosiahnuté časy (s hodnotami).
    - **Priebeh po etapách** – `x(k) = A^k ⊗ x̄` pre `k = 0..p`, hviezdička = `C`.
-   - **Graf matice** – hrana `j → i` s váhou `a_ij`, `↻` = slučka `a_ii`.
+   - **Graf matice** – hrana `j → i` s váhou `a_ij`, `↻` = slučka `a_ii`;
+     posuvníkom vyber etapu `k` a oranžovo sa zvýraznia kritické hrany
+     (na ktorých sa dosahuje maximum v `x(k) = A ⊗ x(k−1)`).
+5. Panel nástrojov / menu **Súbor**:
+   - **Otvoriť / Uložiť vstup** (`Ctrl+O` / `Ctrl+S`) – JSON so `n`, `p`, `A`, `C`.
+   - **Export grafov** (`Ctrl+E`) – všetky tri grafy ako PNG + PDF do zvoleného priečinka.
+   - **Export LaTeX** (`Ctrl+L`) – matice a záver ako `.tex` (aj do schránky),
+     priamo na vloženie do Beamer prezentácie (potrebuje `amsmath`).
 
 ## Algoritmus
 
