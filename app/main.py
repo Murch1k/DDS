@@ -18,7 +18,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
-    QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton, QSlider,
+    QHeaderView, QLabel, QMainWindow, QMessageBox, QPushButton,
     QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser,
     QToolBar, QVBoxLayout, QWidget,
 )
@@ -164,23 +164,17 @@ class MainWindow(QMainWindow):
         self.view_steps = QTextBrowser()
         self.tab_cmp = PlotTab()
         self.tab_traj = PlotTab()
-        self.tab_graph = PlotTab()
 
-        self.k_slider = QSlider(Qt.Horizontal, minimum=0, maximum=1, value=0)
-        self.k_slider.valueChanged.connect(self.redraw_graph)
         self.k_label = QLabel()
         row = QHBoxLayout()
         row.addWidget(QLabel("Kritické hrany v etape:"))
-        row.addWidget(self.k_slider, 1)
         row.addWidget(self.k_label)
-        self.tab_graph.lay.addLayout(row)
 
         self.tabs = QTabWidget()
         self.tabs.addTab(self.view_result, "Výsledky")
         self.tabs.addTab(self.view_steps, "Postup krok za krokom")
         self.tabs.addTab(self.tab_cmp, "Porovnanie časov")
         self.tabs.addTab(self.tab_traj, "Priebeh po etapách")
-        self.tabs.addTab(self.tab_graph, "Graf matice")
 
         central = QWidget(objectName="central")
         lay = QHBoxLayout(central)
@@ -410,22 +404,8 @@ class MainWindow(QMainWindow):
         for tab in (self.tab_cmp, self.tab_traj):
             tab.redraw_fn()
             tab.redraw()
-        self.k_slider.blockSignals(True)
-        self.k_slider.setMaximum(p)
-        self.k_slider.setValue(min(max(self.k_slider.value(), 0), p))
-        self.k_slider.blockSignals(False)
-        self.redraw_graph()
         self.statusBar().showMessage(
             "Hotovo – " + ("C sú dosiahnuteľné." if res.reachable else "C nie sú dosiahnuteľné."))
-
-    def redraw_graph(self) -> None:
-        k = self.k_slider.value()
-        self.k_label.setText(f"k = {k}" if k else "vypnuté")
-        if self.last is None:
-            return
-        A, _, res = self.last
-        plots.draw_graph(self.tab_graph.figure, A, res, k or None)
-        self.tab_graph.redraw()
 
     # ---------------------------- subory ------------------------------
     def save_json(self) -> None:
@@ -471,8 +451,7 @@ class MainWindow(QMainWindow):
         folder = QFileDialog.getExistingDirectory(self, "Priečinok pre grafy", str(DEFAULT_DIR))
         if not folder:
             return
-        names = {"porovnanie_casov": self.tab_cmp, "priebeh_po_etapach": self.tab_traj,
-                 "graf_matice": self.tab_graph}
+        names = {"porovnanie_casov": self.tab_cmp, "priebeh_po_etapach": self.tab_trajh}
         for name, tab in names.items():
             for ext in ("png", "pdf"):
                 tab.figure.savefig(Path(folder) / f"{name}.{ext}", dpi=200,
@@ -509,7 +488,6 @@ class MainWindow(QMainWindow):
 
 def main() -> None:
     app = QApplication(sys.argv)
-    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
     app.setStyle("Fusion")
     app.setStyleSheet(QSS)
     win = MainWindow(use_matlab="--no-matlab" not in sys.argv)

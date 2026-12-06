@@ -3,19 +3,20 @@
 Overenie dosiahnuteľnosti časov ukončenia p-etapového projektu pomocou
 riešiteľnosti sústavy `A^p ⊗ x = C` v max-plus algebre.
 
-- **MATLAB** (`matlab/`) robí výpočet: `solve_dds.m`.
+- **MATLAB** (`matlab/`) robí výpočet: `project_dds.m`.
 - **Python** (`app/`) je GUI s grafmi; volá MATLAB cez MATLAB Engine API.
 
 ```
 matlab/
-  solve_dds.m       # algoritmus: A^p, hlavné riešenie, kontrola, Čebyšev
-  run_example.m     # ukážka v konzole MATLABu
+  project_dds.m     # algoritmus: A^p, hlavné riešenie, kontrola, Čebyšev
+                    #   bez argumentov = príklad zo zadania s výpisom v konzole
+                    #   project_dds(A, C, p) = výpočet pre GUI (vráti štruktúru)
 app/
   main.py           # okno aplikácie (PySide6)
   style.py          # vzhľad (farby, Qt Style Sheet)
   report.py         # HTML výsledky, postup krok za krokom, export do LaTeXu
   matlab_bridge.py  # spojenie Python ↔ MATLAB
-  plots.py          # grafy (matplotlib, networkx)
+  plots.py          # grafy (matplotlib)
   maxplus.py        # parsovanie vstupu, formátovanie, záložný solver v numpy
 requirements.txt
 ```
@@ -42,7 +43,7 @@ requirements.txt
    python app/main.py
    ```
    При старте MATLAB поднимается в фоне (10–30 с), кнопка «Riešiť» станет
-   активной, внизу будет написано `Solver: MATLAB (solve_dds.m)`.
+   активной, внизу будет написано `Solver: MATLAB (project_dds.m)`.
 
 Если MATLAB Engine не установлен, приложение всё равно запустится и посчитает
 тем же алгоритмом на numpy (внизу будет `Solver: Python (referenčný)`).
@@ -62,12 +63,9 @@ requirements.txt
      = kde sa dosiahlo minimum), kontrola každého riadku, záver, priebeh `x(k)`.
    - **Porovnanie časov** – požadované `C` vs. dosiahnuté časy (s hodnotami).
    - **Priebeh po etapách** – `x(k) = A^k ⊗ x̄` pre `k = 0..p`, hviezdička = `C`.
-   - **Graf matice** – hrana `j → i` s váhou `a_ij`, `↻` = slučka `a_ii`;
-     posuvníkom vyber etapu `k` a oranžovo sa zvýraznia kritické hrany
-     (na ktorých sa dosahuje maximum v `x(k) = A ⊗ x(k−1)`).
 5. Panel nástrojov / menu **Súbor**:
    - **Otvoriť / Uložiť vstup** (`Ctrl+O` / `Ctrl+S`) – JSON so `n`, `p`, `A`, `C`.
-   - **Export grafov** (`Ctrl+E`) – všetky tri grafy ako PNG + PDF do zvoleného priečinka.
+   - **Export grafov** (`Ctrl+E`) – oba grafy ako PNG + PDF do zvoleného priečinka.
    - **Export LaTeX** (`Ctrl+L`) – matice a záver ako `.tex` (aj do schránky),
      priamo na vloženie do Beamer prezentácie (potrebuje `amsmath`).
 
@@ -76,5 +74,5 @@ requirements.txt
 1. `A^p = A ⊗ A ⊗ … ⊗ A` (p-krát), `(X ⊗ Y)_ij = max_k (x_ik + y_kj)`.
 2. Hlavné riešenie `x̄_j = min_i (C_i − (A^p)_ij)` (najväčšie x s `A^p ⊗ x ≤ C`).
 3. Časy `C` sú dosiahnuteľné ⇔ `A^p ⊗ x̄ = C`; potom `x̄` sú najneskoršie časy začatia.
-4. Inak Čebyševovo najlepšie riešenie: `μ = max_i (C_i − (A^p ⊗ x̄)_i) / 2`,
+4. Inak Čebyševovo najlepšie riešenie: `μ = max_i |(A^p ⊗ x̄)_i − C_i| / 2`,
    `x = x̄ + μ`, odchýlka `max |A^p ⊗ x − C| = μ`.
