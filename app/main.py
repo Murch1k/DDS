@@ -509,6 +509,7 @@ class MainWindow(QMainWindow):
 
 def main() -> None:
     app = QApplication(sys.argv)
+    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
     app.setStyle("Fusion")
     app.setStyleSheet(QSS)
     win = MainWindow(use_matlab="--no-matlab" not in sys.argv)
