@@ -1,6 +1,6 @@
 """Most medzi Pythonom a MATLABom cez MATLAB Engine API for Python.
 
-Vypocet robi MATLAB (matlab/solve_dds.m). Ak MATLAB Engine nie je
+Vypocet robi MATLAB (matlab/project_dds.m). Ak MATLAB Engine nie je
 nainstalovany, aplikacia pouzije referencnu implementaciu v numpy, aby sa
 dalo GUI testovat aj bez MATLABu (v okne sa zobrazi, ktory solver bezal).
 """
@@ -56,7 +56,7 @@ class Solver:
 
         mA = matlab.double(np.asarray(A, dtype=float).tolist())
         mC = matlab.double(np.asarray(C, dtype=float).reshape(-1, 1).tolist())
-        R = self.eng.solve_dds(mA, mC, float(p), nargout=1)
+        R = self.eng.project_dds(mA, mC, float(p), nargout=1)
 
         return Result(
             Ap=_to_np(R["Ap"]),

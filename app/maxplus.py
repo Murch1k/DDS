@@ -52,7 +52,7 @@ class Result:
 
 
 # ---------------------------------------------------------------------------
-# Referencna implementacia (rovnaky algoritmus ako matlab/solve_dds.m)
+# Referencna implementacia (rovnaky algoritmus ako matlab/project_dds.m)
 # ---------------------------------------------------------------------------
 
 def _mp_mult(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
@@ -72,11 +72,14 @@ def solve_reference(A: np.ndarray, C: np.ndarray, p: int) -> Result:
         x = np.min(C - Ap, axis=0).reshape(-1, 1)
     Ax = _mp_mult(Ap, x)
     reachable = bool(np.all(np.abs(Ax - C) <= 1e-9))
-    d = (C - Ax).ravel()
-    d = d[np.isfinite(d)]
-    mu = 0.0 if reachable else (float(d.max()) / 2 if d.size else math.inf)
-    x_cheb = x + mu
-    Ax_cheb = _mp_mult(Ap, x_cheb)
+    # ako cebysevo_najlepsie_riesenie v project_dds.m: mu = max|A^p (x) x - C| / 2
+    mu = 0.0 if reachable else float(np.max(np.abs(Ax - C))) / 2
+    if reachable:
+        x_cheb, Ax_cheb = x.copy(), Ax.copy()
+    else:
+        with np.errstate(invalid="ignore"):
+            x_cheb = x + mu
+            Ax_cheb = Ax + mu
 
     def traj(x0):
         T = [x0]
@@ -89,7 +92,7 @@ def solve_reference(A: np.ndarray, C: np.ndarray, p: int) -> Result:
 
 
 # ---------------------------------------------------------------------------
-# Pomocne vypocty pre pokrocile zobrazenie (krokovanie, kriticke hrany)
+# Pomocne vypocty pre pokrocile zobrazenie (krokovanie, export)
 # ---------------------------------------------------------------------------
 
 def mp_mult(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
@@ -116,25 +119,6 @@ def argmin_principal(Ap: np.ndarray, C: np.ndarray) -> list[list[int]]:
         m = col.min()
         out.append([i for i in range(len(col)) if np.isfinite(m) and abs(col[i] - m) <= 1e-9])
     return out
-
-
-def critical_edges(A: np.ndarray, x_prev: np.ndarray) -> set[tuple[int, int]]:
-    """Hrany j -> i (0-indexovane), na ktorych sa dosahuje
-    max_j (a_ij + x_prev_j) v kroku x(k) = A (x) x(k-1)."""
-    A = np.asarray(A, dtype=float)
-    x_prev = np.asarray(x_prev, dtype=float).ravel()
-    with np.errstate(invalid="ignore"):
-        S = A + x_prev[None, :]
-    S[np.isnan(S)] = -np.inf
-    res = set()
-    for i in range(A.shape[0]):
-        m = S[i].max()
-        if not np.isfinite(m):
-            continue
-        for j in range(A.shape[1]):
-            if np.isfinite(A[i, j]) and abs(S[i, j] - m) <= 1e-9:
-                res.add((j, i))
-    return res
 
 
 def to_latex(M: np.ndarray) -> str:

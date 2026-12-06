@@ -42,6 +42,16 @@ QPushButton#primary {{
 }}
 QPushButton#primary:hover {{ background: {ACCENT_DARK}; }}
 QPushButton#primary:disabled {{ background: #9dbfe8; }}
+QSpinBox, QComboBox {{ background: white; color: #1f2430; }}
+QComboBox QAbstractItemView {{
+    background: white; color: #1f2430; border: 1px solid #cfd5df;
+    selection-background-color: #d6e7fb; selection-color: #1f2430;
+}}
+QMenuBar {{ background: #f4f6fa; color: #1f2430; }}
+QMenuBar::item:selected {{ background: #e4ecf8; }}
+QMenu {{ background: white; color: #1f2430; border: 1px solid #dfe3ea; }}
+QMenu::item:selected {{ background: #d6e7fb; }}
+QToolTip {{ background: white; color: #1f2430; border: 1px solid #cfd5df; }}
 QTabWidget::pane {{
     background: white; border: 1px solid #dfe3ea; border-radius: 10px; top: -1px;
 }}
@@ -62,3 +72,33 @@ QSlider::handle:horizontal {{
 }}
 QLabel#hint {{ color: #7a8294; font-size: 9pt; }}
 """
+
+
+def apply_light_theme(app) -> None:
+    """Vynuti svetly vzhlad bez ohladu na tmavy rezim Windows/macOS."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor, QPalette
+
+    try:  # Qt 6.8+: povie systemu, ze aplikacia chce svetlu temu
+        app.styleHints().setColorScheme(Qt.ColorScheme.Light)
+    except AttributeError:
+        pass
+    app.setStyle("Fusion")
+    pal = QPalette()
+    colors = {
+        QPalette.Window: "#f4f6fa", QPalette.WindowText: "#1f2430",
+        QPalette.Base: "#ffffff", QPalette.AlternateBase: "#f0f3f8",
+        QPalette.Text: "#1f2430", QPalette.PlaceholderText: "#9aa1b0",
+        QPalette.Button: "#ffffff", QPalette.ButtonText: "#1f2430",
+        QPalette.ToolTipBase: "#ffffff", QPalette.ToolTipText: "#1f2430",
+        QPalette.Highlight: ACCENT, QPalette.HighlightedText: "#ffffff",
+        QPalette.BrightText: "#ffffff", QPalette.Link: ACCENT,
+        QPalette.Light: "#ffffff", QPalette.Midlight: "#eceff4",
+        QPalette.Mid: "#cfd5df", QPalette.Dark: "#9aa1b0", QPalette.Shadow: "#6b7385",
+    }
+    for role, c in colors.items():
+        pal.setColor(QPalette.All, role, QColor(c))
+    for role in (QPalette.Text, QPalette.WindowText, QPalette.ButtonText):
+        pal.setColor(QPalette.Disabled, role, QColor("#a0a6b3"))
+    app.setPalette(pal)
+    app.setStyleSheet(QSS)
