@@ -1,9 +1,3 @@
-"""Most medzi Pythonom a MATLABom cez MATLAB Engine API for Python.
-
-Vypocet robi MATLAB (matlab/project_dds.m). Ak MATLAB Engine nie je
-nainstalovany, aplikacia pouzije referencnu implementaciu v numpy, aby sa
-dalo GUI testovat aj bez MATLABu (v okne sa zobrazi, ktory solver bezal).
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -31,7 +25,7 @@ class Solver:
     def start(self) -> bool:
         """Spusti MATLAB Engine (trva niekolko sekund). Vrati True pri uspechu."""
         try:
-            import matlab.engine  # noqa: F401  (balik 'matlabengine')
+            import matlab.engine 
         except ImportError as exc:
             self.error = f"Balik matlabengine nie je nainstalovany ({exc})."
             return False
@@ -39,7 +33,7 @@ class Solver:
             self.eng = matlab.engine.start_matlab()
             self.eng.addpath(str(MATLAB_DIR), nargout=0)
             return True
-        except Exception as exc:  # pragma: no cover - zavisi od instalacie MATLABu
+        except Exception as exc:  
             self.error = f"MATLAB sa nepodarilo spustit: {exc}"
             self.eng = None
             return False

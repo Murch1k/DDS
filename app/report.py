@@ -1,4 +1,3 @@
-"""HTML vystupy pre GUI (vysledky, postup krok za krokom) a export do LaTeXu."""
 from __future__ import annotations
 
 import math
@@ -23,7 +22,6 @@ td.h { background: #f0f3f8; color: #6b7385; font-weight: 600; }
 
 def matrix_html(M, row_labels=None, col_labels=None, hl_rows=(), hl_color=BAD_BG,
                 hl_cells=()) -> str:
-    """Matica ako HTML tabulka; zvyraznene riadky / bunky."""
     M = np.atleast_2d(M)
     r, c = M.shape
     out = ['<table cellspacing="0" cellpadding="6" border="1" '
@@ -65,7 +63,6 @@ def banner(res: Result) -> str:
 
 
 def side_by_side(*blocks: tuple[str, str]) -> str:
-    """Viac matic vedla seba: [(nadpis, html), ...]."""
     cells = "".join(f'<td valign="top" style="padding-right:22px;"><h3>{t}</h3>{h}</td>'
                     for t, h in blocks)
     return f'<table cellspacing="0" cellpadding="0"><tr>{cells}</tr></table>'
@@ -123,7 +120,6 @@ def steps_html(A: np.ndarray, p: int, res: Result) -> str:
     if row:
         out.append(side_by_side(*row))
 
-    # Krok 2
     out.append("<h2>Krok 2 – hlavné riešenie x̄</h2>")
     out.append('<p class="muted">x̄<sub>j</sub> = min<sub>i</sub> (C<sub>i</sub> − '
                '(A<sup>p</sup>)<sub>ij</sub>);  pre (A<sup>p</sup>)<sub>ij</sub> = ε je rozdiel +∞. '
@@ -143,7 +139,6 @@ def steps_html(A: np.ndarray, p: int, res: Result) -> str:
     out.append(side_by_side((f"A<sup>{p}</sup>", matrix_html(Ap, idx, idx, hl_cells=hl)),
                             ("Výpočet", '<p class="mono">' + "<br>".join(lines) + "</p>")))
 
-    # Krok 3
     out.append(f"<h2>Krok 3 – kontrola A<sup>{p}</sup> ⊗ x̄ = C</h2>")
     lines = []
     for i in range(n):
@@ -158,7 +153,6 @@ def steps_html(A: np.ndarray, p: int, res: Result) -> str:
                      f"<b>{fmt(res.Ax[i, 0])}</b> {mark}")
     out.append('<p class="mono">' + "<br>".join(lines) + "</p>")
 
-    # Krok 4
     out.append("<h2>Krok 4 – záver</h2>")
     out.append(banner(res))
     if not res.reachable:
@@ -169,7 +163,6 @@ def steps_html(A: np.ndarray, p: int, res: Result) -> str:
             out.append(f"<p>μ = max odchýlka / 2 = <b>{fmt(res.mu)}</b>, Čebyševovo riešenie "
                        f"x̄ + μ = ({', '.join(fmt(v) for v in res.x_cheb.ravel())}).</p>")
 
-    # Krok 5
     out.append("<h2>Krok 5 – priebeh po etapách x(k) = A<sup>k</sup> ⊗ x̄</h2>")
     T = res.trajectory
     out.append(matrix_html(T, [f"stroj {i}" for i in idx],

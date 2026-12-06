@@ -1,4 +1,3 @@
-"""Grafy pre GUI (matplotlib). Kazda funkcia kresli do danej Figure."""
 from __future__ import annotations
 
 import numpy as np
@@ -48,10 +47,7 @@ def _color(i: int) -> str:
     return SERIES[i] if i < len(SERIES) else INK2
 
 
-# ---------------------------------------------------------------------------
-
 def draw_comparison(fig: Figure, res: Result) -> None:
-    """Pozadovane casy C vs. dosiahnute casy A^p (x) x (a Cebysev)."""
     fig.clear()
     fig.set_layout_engine("constrained")
     ax = fig.add_subplot(111)
@@ -80,7 +76,6 @@ def draw_comparison(fig: Figure, res: Result) -> None:
 
 
 def draw_trajectory(fig: Figure, res: Result) -> None:
-    """Priebeh x(k) = A^k (x) x po etapach k = 0..p pre kazdy stroj."""
     fig.clear()
     fig.set_layout_engine("constrained")
     ax = fig.add_subplot(111)

@@ -1,6 +1,3 @@
-"""Pomocne funkcie pre max-plus algebru: parsovanie vstupu, formatovanie
-a referencne riesenie v numpy (pouziva sa iba ked MATLAB nie je k dispozicii).
-"""
 from __future__ import annotations
 
 import math
@@ -12,7 +9,6 @@ EPS_TOKENS = {"e", "eps", "ε", "-inf", "-∞", ""}
 
 
 def parse_cell(text: str) -> float:
-    """Prevedie text bunky na cislo. 'e', 'ε', '-inf' alebo prazdna bunka = -Inf."""
     t = text.strip().lower().replace(",", ".")
     if t in EPS_TOKENS:
         return -math.inf
@@ -46,19 +42,14 @@ class Result:
     mu: float
     x_cheb: np.ndarray
     Ax_cheb: np.ndarray
-    trajectory: np.ndarray        # n x (p+1)
-    trajectory_cheb: np.ndarray   # n x (p+1)
+    trajectory: np.ndarray        
+    trajectory_cheb: np.ndarray   
     source: str = "MATLAB"
-
-
-# ---------------------------------------------------------------------------
-# Referencna implementacia (rovnaky algoritmus ako matlab/project_dds.m)
-# ---------------------------------------------------------------------------
 
 def _mp_mult(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
     with np.errstate(invalid="ignore"):
         S = X[:, :, None] + Y[None, :, :]
-    S[np.isnan(S)] = -np.inf  # epsilon (x) +Inf = epsilon
+    S[np.isnan(S)] = -np.inf 
     return S.max(axis=1)
 
 
@@ -72,7 +63,6 @@ def solve_reference(A: np.ndarray, C: np.ndarray, p: int) -> Result:
         x = np.min(C - Ap, axis=0).reshape(-1, 1)
     Ax = _mp_mult(Ap, x)
     reachable = bool(np.all(np.abs(Ax - C) <= 1e-9))
-    # ako cebysevo_najlepsie_riesenie v project_dds.m: mu = max|A^p (x) x - C| / 2
     mu = 0.0 if reachable else float(np.max(np.abs(Ax - C))) / 2
     if reachable:
         x_cheb, Ax_cheb = x.copy(), Ax.copy()
@@ -91,9 +81,6 @@ def solve_reference(A: np.ndarray, C: np.ndarray, p: int) -> Result:
                   traj(x), traj(x_cheb), source="Python (referencne)")
 
 
-# ---------------------------------------------------------------------------
-# Pomocne vypocty pre pokrocile zobrazenie (krokovanie, export)
-# ---------------------------------------------------------------------------
 
 def mp_mult(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
     """Max-plus sucin (verejna verzia pre GUI)."""

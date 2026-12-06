@@ -1,6 +1,4 @@
-"""DDS – Projekt 4: overenie dosiahnutelnosti casov ukoncenia p-etapoveho
-projektu pomocou riesitelnosti sustavy A^p (x) x = C v max-plus algebre.
-
+"""
 Spustenie:  python app/main.py          (s MATLABom)
             python app/main.py --no-matlab
 """
@@ -32,7 +30,6 @@ from maxplus import Result, fmt, mp_mult, parse_cell, powers
 from style import CELL_ERR, QSS
 
 E = "e"
-# (nazov, A, C, p)
 EXAMPLES = [
     ("1 · nedosiahnuteľné, 4×4",
      [[4, 5, 2, E], [E, 5, E, 10], [E, 3, 7, 6], [E, E, 8, 9]], [50, 50, 50, 50], 4),
@@ -61,14 +58,14 @@ class PlotTab(QWidget):
         self.lay.setContentsMargins(8, 8, 8, 8)
         self.lay.addWidget(self.canvas, 1)
 
-        self.redraw_fn = None   # funkcia, ktora graf nakresli znova (pri zmene velkosti)
+        self.redraw_fn = None 
 
     def redraw(self) -> None:
         self.canvas.draw_idle()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        if self.redraw_fn is not None:   # legenda sa prisposobi novej sirke
+        if self.redraw_fn is not None:   
             self.redraw_fn()
             self.canvas.draw_idle()
 
@@ -92,7 +89,6 @@ class MainWindow(QMainWindow):
         self.last: tuple[np.ndarray, int, Result] | None = None
         self._filling = False
 
-        # ---------- lavy panel: vstup ----------
         self.n_spin = QSpinBox(minimum=1, maximum=10, value=4)
         self.p_spin = QSpinBox(minimum=1, maximum=50, value=4)
         self.n_spin.valueChanged.connect(self.resize_tables)
@@ -159,7 +155,6 @@ class MainWindow(QMainWindow):
         left_w.setLayout(left)
         left_w.setFixedWidth(400)
 
-        # ---------- pravy panel: vysledky ----------
         self.view_result = QTextBrowser()
         self.view_steps = QTextBrowser()
         self.tab_cmp = PlotTab()
@@ -192,7 +187,6 @@ class MainWindow(QMainWindow):
         self.view_result.setHtml(report.CSS + '<p class="muted" style="font-size:12pt;">'
                                  "Zadaj vstup a stlač <b>Riešiť</b>.</p>")
 
-        # ---------- MATLAB Engine sa spusta na pozadi ----------
         self.engine_signals = EngineSignals()
         self.engine_signals.ready.connect(self.on_engine_ready)
         if use_matlab:
@@ -203,7 +197,6 @@ class MainWindow(QMainWindow):
         else:
             self.on_engine_ready(False, "MATLAB vypnutý parametrom --no-matlab.")
 
-    # ------------------------------------------------------------------
     def _build_actions(self) -> None:
         tb = QToolBar("Nástroje")
         tb.setMovable(False)
@@ -251,7 +244,6 @@ class MainWindow(QMainWindow):
             self.solver_label.setToolTip(err)
             self.statusBar().showMessage(err, 8000)
 
-    # ---------------------------- vstup -------------------------------
     def resize_tables(self, n: int) -> None:
         self._filling = True
         self.table_A.setRowCount(n)
@@ -379,7 +371,6 @@ class MainWindow(QMainWindow):
             raise ValueError("\n".join(errors))
         return A, C, self.p_spin.value()
 
-    # ---------------------------- vypocet -----------------------------
     def solve(self) -> None:
         try:
             A, C, p = self.read_inputs()
@@ -407,7 +398,6 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(
             "Hotovo – " + ("C sú dosiahnuteľné." if res.reachable else "C nie sú dosiahnuteľné."))
 
-    # ---------------------------- subory ------------------------------
     def save_json(self) -> None:
         n = self.n_spin.value()
         data = {

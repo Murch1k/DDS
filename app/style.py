@@ -1,4 +1,3 @@
-"""Vzhlad aplikacie: svetla tema s modrym akcentom (Qt Style Sheet)."""
 
 ACCENT = "#257de0"
 ACCENT_DARK = "#1a63b8"
@@ -75,11 +74,10 @@ QLabel#hint {{ color: #7a8294; font-size: 9pt; }}
 
 
 def apply_light_theme(app) -> None:
-    """Vynuti svetly vzhlad bez ohladu na tmavy rezim Windows/macOS."""
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QColor, QPalette
 
-    try:  # Qt 6.8+: povie systemu, ze aplikacia chce svetlu temu
+    try: 
         app.styleHints().setColorScheme(Qt.ColorScheme.Light)
     except AttributeError:
         pass
